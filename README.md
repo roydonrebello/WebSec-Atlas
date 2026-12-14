@@ -1,3 +1,5 @@
+WebSec Atlas is an interactive cybersecurity learning platform featuring 601 security test cases, 128 detailed lessons, 256 sample inputs, interactive labs, quizzes, animations, and curated resources covering Web, API, Android, and iOS application security.
+
 A comprehensive, self-paced cybersecurity learning and reference platform designed for penetration testers, security analysts, developers, and cybersecurity enthusiasts.
 Features
 - 📚 128 detailed security lessons across 32 categories
