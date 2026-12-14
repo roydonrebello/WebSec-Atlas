@@ -23,14 +23,6 @@ Features
   Read a lesson, change one input and see why the outcome changes.
 </p>
 
-<p align="center">
-  <a href="https://websec-atlas-rfr.relaxedmerit65.chatgpt.site/"><strong>Live demo</strong></a> &nbsp;·&nbsp;
-  <a href="https://websec-atlas-rfr.relaxedmerit65.chatgpt.site/#checks">Test cases</a> &nbsp;·&nbsp;
-  <a href="https://websec-atlas-rfr.relaxedmerit65.chatgpt.site/#labs">Playground</a> &nbsp;·&nbsp;
-  <a href="#run-locally">Run locally</a>
-</p>
-
-![WebSec Atlas pixel art of a developer overlooking a purple city skyline at night](./city.png)
 
 <p align="center">
   <strong>128 lessons</strong> &nbsp; · &nbsp; <strong>601 test cases</strong> &nbsp; · &nbsp; <strong>8 interactive labs</strong> &nbsp; · &nbsp; <strong>136 references</strong>
