@@ -7,7 +7,7 @@ nav a{white-space:nowrap}
 .catalog .sectionTitle{margin-bottom:28px}
 .catalog .sectionTitle h1{margin-top:6px}
 .catalog .sectionTitle p{max-width:740px}
-.caseTabs{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:13px}
+.caseTabs{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:13px}
 .caseTabs a{border-radius:13px;background:#161620;border:1px solid var(--line);padding:17px 19px}
 .caseTabs a:hover{border-color:#8060bf}
 .caseTabs a[aria-current]{background:#241d38;border-color:#9d7fea}
@@ -53,7 +53,7 @@ nav a{white-space:nowrap}
 }
 @media(min-width:881px) and (max-width:1090px){nav a svg{display:none}nav{gap:14px}.brand{font-size:1.25rem}.bar{gap:16px}}
 @media(max-width:1000px){.caseTabs{gap:8px}.caseTabs a{padding:15px 13px}.caseTabs span{font-size:.78rem}.caseNotes{padding-left:53px}}
-@media(max-width:880px){.bar{gap:0}nav{gap:0}nav a{font-size:.89rem}nav a svg{display:none}.caseTabs{grid-template-columns:repeat(4,minmax(0,1fr))}.caseTabs a:first-child{grid-column:1/-1;display:flex;align-items:center;gap:14px}.caseTabs a:first-child span{margin:0}.caseTabs a:first-child .progress{flex:1;margin:0}}
+@media(max-width:880px){.bar{gap:0}nav{gap:0}nav a{font-size:.89rem}nav a svg{display:none}.caseTabs{grid-template-columns:repeat(2,minmax(0,1fr))}.caseTabs a:first-child{grid-column:1/-1;display:flex;align-items:center;gap:14px}.caseTabs a:first-child span{margin:0}.caseTabs a:first-child .progress{flex:1;margin:0}}
 @media(max-width:710px){
  nav{overflow-x:auto;gap:15px;scrollbar-width:none}nav::-webkit-scrollbar{display:none}nav a{font-size:.84rem}
  .stats .labStat{display:none}.caseFilters{grid-template-columns:1fr auto;gap:12px}.caseFilters .field{grid-column:1/-1}

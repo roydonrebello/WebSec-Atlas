@@ -1,5 +1,5 @@
 // Original serial numbers link the defensive review criteria back to the four source worksheets.
-const checkPlatforms={web:'Web',api:'API',android:'Android',ios:'iOS'}
+const checkPlatforms={web:'Web',api:'API'}
 const checklist=[]
 let platform='web',area=''
 function sectionOf(name){area=name}
@@ -61,7 +61,7 @@ checks(124,4,'Compare documented password rules with the approved identity stand
 checks(132,110,'Use a fictional recovery timeline. Match the issue event, intended account, expiration and consumption record. Keep the recovery value out of evidence.',
 'Reset requests require the approved recovery evidence|The complete recovery flow uses HTTPS~82|Reset references use an approved unpredictable source|Each reset has a distinct reference|Recovery attempts have a bounded budget~93|A consumed reset grant cannot be reused|Unused reset grants expire on schedule|Password changes require appropriate fresh proof~4|Replacement credentials follow the account reuse policy~92|A blank replacement password is rejected~92|Password changes remain protected in transit~82|The previous password is never displayed~92|Existing sessions follow the revocation policy after a change~94')
 checks(145,111,'Compare the approved sign-in requirements for each supported client and locale. Document any intentional differences and the assurance they provide.',
-'Desktop browser sign-in enforces the required assurance|Mobile browser sign-in enforces the required assurance|Regional policy preserves identity verification|Translated sign-in pages preserve the same verification steps|Desktop applications enforce the same account protections|Native mobile applications enforce the same account protections')
+'Desktop browser sign-in enforces the required assurance|Sign-in through a second browser enforces the required assurance|Regional policy preserves identity verification|Translated sign-in pages preserve the same verification steps|Staff web portals enforce the same account protections|Customer web portals enforce the same account protections')
 
 sectionOf('Paths & authorization')
 checks(151,22,'Read the resource mapping and resolved-storage report. Confirm that the final resource belongs to the permitted root and the reader has access.',
@@ -174,59 +174,16 @@ checks(28,118,'Review the service binding, schema and parser budget. Compare eac
 sectionOf('Sessions & attachments')
 checks(41,5,'Compare a fictional session lifecycle with a sanitized service response. Include version, intended consumer and cache policy.',
 'Session credentials have defined scope and expiry|Authentication rotates the session reference~59|Passwords and reusable secrets are omitted from responses~65|Sensitive responses stay out of shared caches~50|Logout invalidates the intended grants~94|Browser-accessible SOAP requests follow origin and CSRF policy~18|Diagnostic services are isolated from production callers~89|File parameters resolve inside approved storage~22|MTOM and MIME attachments pass separate release checks~119|Retired API versions have no undocumented exposure~24|WS-I Basic Security Profile requirements have documented evidence~117')
-platform='android'
-sectionOf('Android data & components')
-checks(1,121,'Review a release-build data-flow summary, redacted diagnostics and retention policy. Use fictional account labels throughout.',
-'Logcat output excludes sensitive values~39|Runtime integrity warnings do not replace server authorization~122|Request data is redacted before logging~39|SharedPreferences excludes unprotected sensitive values|Exported receivers verify permitted callers~120|PendingIntent destinations and deep links are constrained~120|Release identity agrees with the signing record~122|Network security configuration restricts cleartext traffic~82|Sensitive screens are protected in recent-app previews~125|Firebase reads enforce the intended access policy~123|Sensitive input fields limit keyboard learning')
-checks(12,122,'Read the signed release configuration and service trust model. Device checks and optional pinning should follow the documented threat model and recovery plan.',
-'TLS validation and any pinning policy include recovery planning|Client code changes cannot redefine backend permissions|Device integrity signals follow the risk policy|Sensitive workflow transitions are validated on the server~111|Application integrity is tied to the approved build|Sign-in depends on verified service state~111|Business decisions cannot be changed by client presentation~15')
-checks(19,121,'Compare the storage inventory with the key lifecycle and cleanup records. Separate application code signing from data encryption.',
-'Local databases protect confidential records|Sensitive temporary files have a cleanup policy|Sensitive memory retention is minimized|Data encryption and signing use appropriate independent algorithms~122|Release packages exclude debug signing identities~122')
-sectionOf('Android release policy')
-checks(24,120,'Compare the manifest summary with the approved component exposure matrix. Confirm the caller and the authorized action separately.',
-'Protected activities require a valid authenticated state|Exported activities have a documented external audience|Sensitive navigation is bound to the intended component|Invalid activity input fails without an application crash~38|External broadcast recipients require appropriate permissions')
-checks(29,122,'Review the release manifest, dependency review and backup policy. Store findings as classifications without copying credentials or key material.',
-'App packages contain no confidential API credentials~31|Security-sensitive randomness uses an approved generator~109|Encoding and legacy digests cannot substitute for protection~81|Unsafe function use is reviewed and bounded|Production builds have debugging disabled|Data extraction rules cover applicable Android versions~121|Backup participation excludes private data as required~121|Each application permission has an active purpose~120')
-function mobileServiceChecks(first){
- checks(first,24,'Review the mobile client’s API inventory and a sanitized service contract. Keep server-side requirements independent of the client platform.',
- 'Mobile services have a separate API coverage review|Responses minimize exposed personal information~14|Malformed input is handled within a bounded validation policy~79|Server input handling and configuration meet the release baseline~65|The app switcher masks sensitive content~125|Sensitive mobile actions enforce the required second factor~111')
-}
-function mobileTokenChecks(first){
- checks(first,6,'Compare sanitized authentication and expiry results with the mobile API contract. The evidence should describe decisions and contain no actual tokens.',
- 'Expired JWT grants are refused~83|JWT issuer and audience match the service|The verifier enforces its approved signing algorithm~97|Mobile API rate limits follow the logical operation~93|Customer-facing errors provide safe recovery guidance~38|Tokens have an explicit purpose and revocation path~83|Login establishes a verified identity~4|Applicable web response headers follow the documented policy~77|Object access respects the caller’s ownership and tenant~13|HTTP method permissions match the mobile API contract~88')
-}
-sectionOf('Mobile APIs & identity')
-mobileServiceChecks(37)
-checks(43,122,'Read the service decision summary for a device with unavailable or adverse integrity evidence.',
-'Root status cannot grant access to protected service actions|A failed security dependency leaves sensitive state unchanged~38')
-mobileTokenChecks(45)
-platform='ios'
-sectionOf('iOS privacy & storage')
-checks(1,124,'Compare the release bundle inventory with the application’s data classification policy. On iOS, review UserDefaults and property lists for preference data.',
-'Application resources exclude reusable credentials~31|UserDefaults contains only appropriate preferences|Production configuration excludes unintended staging destinations~126|Private encryption keys stay outside the application bundle|Property lists, strings and JSON resources exclude secrets|Local stores match the classification of their contents|Background snapshots conceal sensitive content~125|Firebase rules restrict reads to authorized records~123|Sensitive text entry uses appropriate keyboard privacy controls~125')
-checks(10,126,'Compare the distribution and transport policy with the service’s authorization decision. Avoid treating a device risk signal as proof of identity.',
-'Transport trust settings and optional pinning match the risk profile|Jailbreak indicators cannot replace protected workflow checks|Application integrity is associated with the approved release|The server controls authentication state~111|Business decisions are validated outside the client~15|Private database records have suitable data protection~124|Private temporary files are minimized and cleared~124|Sensitive memory is retained only as long as necessary~124')
-sectionOf('iOS release & integrations')
-checks(18,126,'Review the distribution record, entitlements and release diagnostics. iOS uses application and scene entry points for navigation.',
-'Code signing and data encryption are assessed separately|Distribution builds use the intended signing identity|Development flags are absent from release builds|Public diagnostics omit stack traces~38|Incoming app and universal links enforce their destination policy|Invalid navigation data fails without a crash~38|Potentially dangerous function calls have safe input bounds~79|Source and configuration exclude confidential API secrets~31|Security challenges use a cryptographic random source~109|Hashes and encodings are used only for their intended roles~81|Object construction accepts only expected data types~23|Cryptographic functions match the approved modern profile~30|Obfuscation does not carry the service authorization decision|Analytics SDKs respect event consent and data minimization~127|Persistent local data follows a documented storage policy~124')
-sectionOf('Mobile APIs & identity')
-mobileServiceChecks(33)
-checks(40,126,'Review the service decision for unavailable device integrity data.',
-'Device compromise signals cannot disable mandatory authorization')
-checks(42,38,'Compare the recorded state before and after a simulated dependency error.',
-'Security control failures preserve a safe application state')
-mobileTokenChecks(44)
-
 const checkSheets=['all',...Object.keys(checkPlatforms)]
 const checkTotal=k=>checklist.filter(c=>k==='all'||c.platform===k)
 let caseSearch='',caseFilter='all',caseY=0,caseRoute='checks'
 const expandedAreas=new Set(['web:Public information & inventory'])
 const expandedChecks=new Set()
 const caseDone=c=>state.studied.includes(c.key)
-const caseNew=c=>c.lesson>=108&&c.lesson<128
+const caseNew=c=>c.lesson>=108&&c.lesson<120
 function caseMatch(c,query){
  const q=query.toLowerCase().trim()
- const m=q.match(/^(?:(web|api|android|ios)[\s#-]*)?0*(\d+)$/)
+ const m=q.match(/^(?:(web|api)[\s#-]*)?0*(\d+)$/)
  if(m)return (!m[1]||m[1]===c.platform)&&c.no===Number(m[2])
  return match([c.key,checkPlatforms[c.platform],c.title,c.area,lessons[c.lesson].title,attacks.filter(a=>a.id===c.lesson).map(a=>a.name)],query)
 }
@@ -248,9 +205,9 @@ function casePage(){
  caseRoute=location.hash.slice(1)
  const rows=checkTotal(tab),sheets=checkSheets.map(k=>({k,rows:checkTotal(k)}))
  const sheetTitles={...checkPlatforms,all:'All cases'}
- const sheetIcons=['list','book','stack','shield','phone']
+ const sheetIcons=['list','book','stack']
  main.innerHTML=`<div class="wrap page catalog">
- <div class="sectionTitle"><div class="eyebrow">Security checklist</div><h1>Test cases</h1><p>Choose a platform or search by case number. Each check describes the expected outcome. Open it to review the evidence and try a related exercise.</p></div>
+ <div class="sectionTitle"><div class="eyebrow">Security checklist</div><h1>Test cases</h1><p>Choose a web checklist or search by case number. Each check describes the expected outcome. Open it to review the evidence and try a related exercise.</p></div>
  <div class="caseTabs">${sheets.map(({k,rows},i)=>`<a href="#checks${k==='all'?'':'/'+k}" data-sheet="${k}" ${k===tab?'aria-current="page"':''}><strong>${icon(sheetIcons[i],18)}${sheetTitles[k]}</strong><span id="count-${k}"></span><div class="progress"><i id="meter-${k}"></i></div></a>`).join('')}</div>
  <div class="caseFilters"><label class="field">${icon('search',18)}<input type="search" aria-label="Search test cases" id="caseQuery" placeholder="Search by topic or ID, e.g. API-023" value="${esc(caseSearch)}"></label>
  <label class="select"><select aria-label="Filter test cases" id="caseMode">${[['all','All checks'],['fresh','New lessons'],['pending','To review'],['done','Reviewed']].map(([v,n])=>`<option value="${v}" ${caseFilter===v?'selected':''}>${n}</option>`).join('')}</select></label>
@@ -258,8 +215,8 @@ function casePage(){
  <div class="row caseInfo"><small id="caseCount" role="status"></small><button id="moreSections" class="textBtn"></button></div>
  <div id="caseAreas"></div>
  <details class="sourceInfo"><summary>About these checks and their numbering</summary>
- <p>Each ID preserves the worksheet’s serial number. The data starts on row 2, so WEB-001 is worksheet row 2. Web item 416 is a section heading. The iOS sheet has no test text for 39, 41 and 43. The remaining 601 entries include repeated topics and platform variations.</p>
- <p>Each entry states the expected outcome as a defensive review goal. Related cases may share a lesson or simulation. “New lessons” shows the cases linked to the 20 lessons introduced with this checklist. The exercises use fictional input and cannot determine whether a real application passes.</p>
+ <p>Each ID preserves the worksheet’s serial number. The data starts on row 2, so WEB-001 is worksheet row 2. Web item 416 is a section heading. The 497 checks cover websites and web APIs.</p>
+ <p>Each entry states the expected outcome as a defensive review goal. Related cases may share a lesson or simulation. “New lessons” shows the cases linked to the 12 lessons introduced with this checklist. The exercises use fictional input and cannot determine whether a real application passes.</p>
  <p>Checkmarks track your reading in this browser. The workbook’s original status column does not count toward your progress.</p></details>
  </div>`
  const root=$('#caseAreas'),mode=$('#caseMode'),search=$('#caseQuery'),expand=$('#moreSections')

@@ -3,8 +3,6 @@
  ['Account Recovery & MFA','Provisioning, token lifetimes, OTP and consistent verification across clients.','Fundamentals','key','#65dfba'],
  ['Deployment Controls','Mail senders, TLS policy, format strings and retired content.','Defenses','shield','#b79aff'],
  ['SOAP & XML Services','WSDL, WS-Security, operation routing, message limits and MTOM.','Vulnerabilities','braces','#54d3ec'],
- ['Android Security','Component access, device storage, release signing and Firebase permissions.','Defenses','cube','#84dfa9'],
- ['iOS Security','Keychain, app snapshots, universal links and analytics privacy.','Defenses','monitor','#81b8ff']
 ].forEach(([name,desc,category,art,color])=>topics.push({id:topics.length,name,desc,category,art,color}))
 ;[
  ['OWASP','Web service security','Protect service contracts, message integrity and resource limits.','https://cheatsheetseries.owasp.org/cheatsheets/Web_Service_Security_Cheat_Sheet.html'],
@@ -14,21 +12,11 @@
  ['OASIS','WS-Security 1.1.1','Read the SOAP message protection standard.','https://docs.oasis-open.org/wss-m/wss/v1.1.1/os/wss-SOAPMessageSecurity-v1.1.1-os.html'],
  ['IETF','RFC 7208 · SPF','Understand SMTP sender authorization and policy evaluation.','https://www.rfc-editor.org/rfc/rfc7208'],
  ['MITRE','CWE-134 · Format strings','Separate fixed formatting instructions from external values.','https://cwe.mitre.org/data/definitions/134.html'],
- ['OWASP','Mobile Application Security Verification Standard','Map mobile controls to MASVS domains.','https://mas.owasp.org/MASVS/'],
- ['Android','Android security checklist','Review storage, networking and operating system boundaries.','https://developer.android.com/privacy-and-security/security-tips'],
- ['Android','Broadcast receivers','Review caller permissions for exported receivers.','https://developer.android.com/privacy-and-security/risks/insecure-broadcast-receiver'],
- ['Android','Pending intents','Understand delegated component actions.','https://developer.android.com/privacy-and-security/risks/pending-intent'],
- ['Android','Auto Backup','Review backup and device transfer rules.','https://developer.android.com/identity/data/autobackup'],
- ['Android','Network security configuration','Review trust settings, cleartext restrictions and exceptions.','https://developer.android.com/privacy-and-security/security-config'],
- ['Android','Sign your app','Distinguish development, upload and app signing identities.','https://developer.android.com/studio/publish/app-signing'],
- ['Firebase','Security rules basics','Model authorization for each data operation.','https://firebase.google.com/docs/rules/basics'],
- ['Apple','Keychain services','Protect small secrets using access-aware storage.','https://developer.apple.com/documentation/security/keychain-services'],
- ['Apple','Preventing insecure network connections','Review App Transport Security and its exceptions.','https://developer.apple.com/documentation/security/preventing-insecure-network-connections'],
- ['Apple','Preparing the UI for backgrounding','Understand snapshots and temporary display changes.','https://developer.apple.com/documentation/uikit/preparing-your-ui-to-run-in-the-background'],
- ['Apple','Universal links','Check the association of a domain and an application.','https://developer.apple.com/documentation/technotes/tn3155-debugging-universal-links'],
- ['Apple','Privacy manifest files','Document the privacy practices of an app and its SDKs.','https://developer.apple.com/documentation/bundleresources/privacy-manifest-files'],
  ['W3C','WSDL 2.0 core language','Read service descriptions and interface definitions.','https://www.w3.org/TR/wsdl20/']
 ].forEach(([src,name,desc,url])=>resources.push({src,name,desc,url,type:['W3C','IETF','OASIS'].includes(src)?'Standards':'Guides'}))
+// Reserve retired reference numbers so saved web links still point to the same sources.
+const wsdlReference=resources.pop()
+resources[135]=wsdlReference
 function addReview(title,lead,rule,record,example,why,question,answers,refs,goal,base,delta,test,yes,no,retest){
  const id=lessons.length
  note(title,lead,['Decision rule',rule],['Evidence to keep',record],example,why,question,answers,rule,refs)
@@ -55,7 +43,7 @@ addReview('Password recovery and reset grants','Password recovery is an alternat
  'This example policy excludes the expiry instant. At 09:20 the original grant is no longer eligible, even though no earlier request consumed it. The lifetime is an illustration.',
  'Which record should appear in a report?',['A redacted event reference','The reset secret','The original password'],[67,97],
  'Apply a 20-minute recovery window to an unused grant.',{ageMinutes:19,accountMatches:true,consumed:false},{ageMinutes:20},p=>p.ageMinutes<20&&p.accountMatches&&!p.consumed,'Grant eligible','Restart protected recovery','Use ageMinutes 1 with accountMatches false. Freshness cannot transfer approval to someone else.')
-addReview('MFA across applications and account changes','The identity service tracks completed authentication steps. Browser messages, mobile screens and redirects present the result to the user.',
+addReview('MFA across applications and account changes','The identity service tracks completed authentication steps. Browser messages, account pages and redirects present the result to the user.',
  'Require the intended verification level on every route that can complete the action. Federated sign-in needs trusted assurance evidence appropriate for the operation.',
  'Keep the action, required factors, trusted verification outcome and final authorization decision. Include enrollment, activation, factor replacement and recovery in the review.',
  'Screen · signed in\nService record · first step complete\nRequired · two completed factors',
@@ -119,63 +107,6 @@ addReview('MTOM and MIME attachment review','MTOM can carry binary portions of S
  'An equal count does not prove each reference is correct. A clean scanner result cannot determine the business owner of a part. Treat unassociated content as unresolved.',
  'What is missing when two parts share only one matched reference?',['A complete association to the message','A larger envelope','A different page title'],[117,31,115],
  'Apply a combined 5 MiB allowance to a simulated attachment set.',{sizeKiB:4096,referencesMatch:true,clean:true},{referencesMatch:false},p=>p.sizeKiB<=5120&&p.referencesMatch&&p.clean,'Ready for permission review','Hold the attachment set','Keep the references valid and use 5121 KiB. Distinguish a size failure from an association failure.')
-addReview('Android activities, receivers and PendingIntent','An exported Android component can serve legitimate external callers. Its exposure and the permissions of a particular caller deserve separate review. PendingIntent can delegate an operation under the creating app’s identity.',
- 'Restrict the component to intended callers. Prefer explicit destinations and immutable pending intents where the function permits. Recheck the user’s authority for sensitive operations.',
- 'Record the component purpose, audience, permission requirement and effect. For a destination opened from a link, record how the current session and requested object are checked.',
- 'Component · private document viewer\nNavigation · permitted\nDocument permission · absent',
- 'Navigation can select a screen without granting a document read. The protected data should remain unavailable while the caller lacks the required permission.',
- 'Which fact grants access to a private record?',['A valid resource authorization','The presence of a link','The name of an activity'],[124,125,123],
- 'Evaluate a fictional component action for a permitted caller.',{callerAllowed:true,sessionValid:true,resourceAllowed:true},{resourceAllowed:false},p=>p.callerAllowed&&p.sessionValid&&p.resourceAllowed,'Display the protected record','Keep the record private','Restore the resource grant and remove caller permission. Both boundaries apply.')
-addReview('Android storage, Logcat and backups','Data may outlive the view that created it through preferences, databases, cache files, backups, logs and device transfers. Each copy needs its own retention decision.',
- 'Keep private values out of ordinary preferences and logs. Use appropriate key protection for retained confidential data. Review cloud backup and device transfer rules for the supported Android versions.',
- 'List each data category, allowed storage location, cleanup event and backup classification. Include diagnostic logs and temporary files. Retain a sanitized sample classification only.',
- 'Database · protected\nCloud backup · excluded\nDevice transfer · private records included',
- 'This fictional app prohibits moving private records to another device. Its cloud rule matches that policy, but the device transfer setting needs a separate correction.',
- 'Which copy needs an independent rule in this example?',['The device transfer copy','The on-screen label','The icon asset'],[123,126,122],
- 'Decide whether a private data category stays within its approved storage boundary.',{storageProtected:true,privateLogs:false,privateTransfer:false},{privateTransfer:true},p=>p.storageProtected&&!p.privateLogs&&!p.privateTransfer,'Storage review complete','Resolve the additional exposure','Set privateTransfer false and privateLogs true. Identify the remaining copy.')
-addReview('Android signing, debug builds and device integrity','Application signing identifies an approved software lineage. A release profile also determines debugging, network trust and distribution behavior. Encryption of local data is a separate concern.',
- 'Match the intended distribution certificate and release flags to the build record. Treat device integrity signals as an input to risk decisions. Keep important permissions at the service.',
- 'Record build version, signing identity label and release approval. Document optional certificate pinning with a key-rotation and outage plan. Symmetric encryption modes do not describe code signatures.',
- 'Build · production\nSigner · approved\nDebugging · enabled',
- 'An approved signer can sign a misconfigured build. Debug settings need an independent release check. The exercise compares build evidence and does not modify any application.',
- 'Which setting needs a separate check after signer approval?',['Production debugging','The app icon color','The store description length'],[128,127,122],
- 'Review a release candidate against its distribution settings.',{signerApproved:true,debugging:false,releaseProfile:true},{debugging:true},p=>p.signerApproved&&!p.debugging&&p.releaseProfile,'Ready for release review','Hold the build','Disable debugging but set signerApproved false. Explain why a production label is insufficient.')
-addReview('Firebase rules and per-record access','A mobile application may access a data service directly. The access policy for client requests belongs at the data boundary. A configuration identifier is not a permission grant.',
- 'For private records, combine authenticated identity, ownership and operation-specific rules. Review read and write permissions independently, including broader parent grants where the product uses inherited rules.',
- 'Keep the rule version, fictional user relationship, intended operation and decision. Separate client rules from access granted to privileged server identities.',
- 'List owner · Anu\nViewer · Sam\nRelationship · member\nPolicy · private to owner',
- 'Both users may belong to the same application. The private list remains restricted to its owner. A group-shared record would require a different documented policy.',
- 'Which layer protects client access to this private list?',['The data service’s authorization policy','A hidden button','The label chosen for the list'],[129,21,122],
- 'Apply an owner-only read policy to a fictional data record.',{signedIn:true,viewer:'Anu',owner:'Anu'},{viewer:'Sam'},p=>p.signedIn&&sameText(p.viewer,p.owner),'Allow the read','Withhold the record','Restore the owner label and remove signedIn. Ownership evidence must come from a trusted identity.')
-
-addReview('iOS Keychain, preferences and protected files','UserDefaults is intended for preferences. A small authentication secret belongs in appropriately configured Keychain storage. A database or document requires a suitable file protection and retention design.',
- 'Choose an accessibility class for the required device state and minimize copies. Keep secrets out of property lists, release resources and temporary exports. Document cleanup after logout and recovery.',
- 'Record the data category, approved storage class, permitted access state and deletion event. Inventory caches separately from the primary store.',
- 'Primary grant · Keychain\nPreferences · theme only\nTemporary export · contains grant',
- 'Protecting the primary record does not protect a later copy. The temporary export violates the same data policy even if its expected lifetime is short.',
- 'Which location is appropriate for a non-sensitive theme preference?',['UserDefaults','An authentication token','An audit log entry'],[130,122],
- 'Review storage of one small secret and its secondary copies.',{keychainProtected:true,copyInPreferences:false,temporaryCopies:0},{copyInPreferences:true},p=>p.keychainProtected&&!p.copyInPreferences&&!p.temporaryCopies,'Storage policy satisfied','Review unprotected copies','Clear the preference copy and add one temporary copy. Compare the two retention risks.')
-addReview('App switcher snapshots and sensitive entry','A system may capture the visible interface when an app enters the background. The recent-apps view can reveal content after the user leaves the screen. Keyboard learning and input suggestions create a separate privacy concern.',
- 'For sensitive views, conceal private data before the platform snapshot. Restore protected content only when the session policy permits. Use the platform’s appropriate sensitive input controls.',
- 'Keep only a fictional screenshot classification, lifecycle event and expected masking state. Avoid putting real account data into proof images. Check each supported scene or activity.',
- 'Screen · balance\nDuring background transition · masked\nOn return · session expired',
- 'A protected preview prevents casual disclosure while the app is inactive. Expiry on return still requires a separate session decision. Snapshot masking is not a general screenshot ban.',
- 'What should an expired session display on return?',['A protected sign-in view','The previous balance','A cached payment screen'],[132,122,123],
- 'Review a private screen’s background transition.',{maskedBeforeSnapshot:true,sessionCheckedOnReturn:true},{maskedBeforeSnapshot:false},p=>p.maskedBeforeSnapshot&&p.sessionCheckedOnReturn,'Both lifecycle checks passed','Review the display boundary','Restore the mask but remove the return check. Which state is now unprotected?')
-addReview('iOS universal links, signing and transport trust','Universal links associate an app with a web domain. Incoming navigation still expresses a requested destination. The current account must hold permission for the specific object.',
- 'Review the approved app identity, associated domains and App Transport Security exceptions. Keep release entitlements separate from development behavior. Device signals cannot delegate a server permission.',
- 'Record the distribution profile, domain association status, intended destination and service authorization decision. On iOS, use application and scene lifecycle terminology for incoming links.',
- 'Link association · verified\nAccount · signed in\nRecord grant · absent',
- 'A valid association tells the platform how to route a link. It provides no evidence that this account should open the protected record. The service still decides which content may be returned.',
- 'What does a valid universal link association establish?',['A relationship between an app and a domain','Access to all records','A fresh user authentication'],[133,131,122],
- 'Decide whether an incoming link can display a protected receipt.',{associated:true,sessionValid:true,recordAllowed:true},{recordAllowed:false},p=>p.associated&&p.sessionValid&&p.recordAllowed,'Open the authorized receipt','Withhold the receipt','Restore the grant, then set sessionValid false. Trusted routing cannot refresh a session.')
-addReview('Analytics SDKs and privacy manifests','Analytics and crash reporting can create additional copies of application data. An approved integration still needs limits on which events, identifiers and fields leave the app.',
- 'Classify each event by purpose and permit only approved fields. Apply the required user choice for the use case. Review the app and third-party SDK privacy declarations against observed data categories.',
- 'Record the event type, field names, recipient and applicable choice state. Exclude private values. Document what changes if the user withdraws permission.',
- 'Event · purchase completed\nApproved fields · category, currency\nExtra field · full delivery address',
- 'The approved event has an unnecessary field. Remove that field before a permitted event is sent. A declaration describes a practice and cannot enforce the payload schema at runtime.',
- 'Which evidence identifies excessive collection?',['A comparison of event fields with their purpose','The SDK name alone','The length of the event label'],[134,122,37],
- 'Check an analytics event against a fictional opt-in policy.',{optedIn:true,extraFields:0,recipientApproved:true},{extraFields:1},p=>p.optedIn&&!p.extraFields&&p.recipientApproved,'Eligible under the example policy','Keep the event local','Remove the extra field and withdraw opt-in. The event should remain local.')
-;[['OTP replay',109],['Incomplete account deprovisioning',108],['MFA enforcement gaps',111],['Uncontrolled format string',114],['Stale outbound links',115],['SPF misconfiguration',112],['SOAP replay',117],['SOAP action mismatch',118],['MTOM attachment mismatch',119],['Exported Android components',120],['Mobile backup disclosure',121],['Firebase rule misconfiguration',123],['App switcher disclosure',125],['Universal link authorization',126],['Analytics overcollection',127]].forEach(([name,id])=>attacks.push({name,id}))
+;[['OTP replay',109],['Incomplete account deprovisioning',108],['MFA enforcement gaps',111],['Uncontrolled format string',114],['Stale outbound links',115],['SPF misconfiguration',112],['SOAP replay',117],['SOAP action mismatch',118],['MTOM attachment mismatch',119]].forEach(([name,id])=>attacks.push({name,id}))
 attacks.sort((a,b)=>a.name.localeCompare(b.name))
 lessons[119].lab=6
